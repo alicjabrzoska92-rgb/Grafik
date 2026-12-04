@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#263746"><title>Mój Grafik – Generator 5.5</title>
+<style>
+:root{--ink:#20303d;--muted:#667784;--bg:#f3f6f8;--card:#fff;--line:#dce4e9;--blue:#e1effc;--green:#e2f3e9;--amber:#fff1d8;--red:#fde4e4;--navy:#263746}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--navy);color:white;padding:20px max(16px,calc((100% - 1180px)/2))}header h1{margin:0;font-size:23px}header p{margin:4px 0 0;color:#d4dfe7;font-size:13px}
+main{max-width:1180px;margin:18px auto;padding:0 14px 40px;display:grid;grid-template-columns:330px 1fr;gap:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:14px 0 8px}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:9px 0 4px}
+input,select,textarea{width:100%;padding:9px;border:1px solid #cbd6dd;border-radius:8px;background:white;color:var(--ink);font:inherit}
+textarea{min-height:64px;resize:vertical}button{border:0;border-radius:9px;padding:10px 13px;background:var(--navy);color:white;font-weight:700;cursor:pointer}button.secondary{background:#e8eef2;color:var(--ink);border:1px solid var(--line)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.small{font-size:12px;color:var(--muted);line-height:1.45}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{background:#f3f6f8;border-radius:10px;padding:10px}.stat b{display:block;font-size:22px}.stat span{font-size:11px;color:var(--muted)}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.dow{text-align:center;color:var(--muted);font-size:11px;font-weight:700;padding:4px}.day{min-height:65px;border:1px solid var(--line);border-radius:8px;padding:5px;background:white;cursor:pointer;color:var(--ink);text-align:left}.day .num{font-size:12px;font-weight:700}.day .shift{display:block;margin-top:5px;font-size:13px;font-weight:800}.day .holiday-name{display:block;margin-top:3px;font-size:9px;line-height:1.15;color:#a33b3b;font-weight:700;overflow-wrap:anywhere}.day.R .shift{color:#28734b}.day.D .shift{color:#225b9b}.day.N .shift{color:#a46b00}.day.DB .shift{color:#9a3e3e}.day.holiday{background:#fff7f7;border-color:#d58b8b}.day.weekend{background:#f6f7f8}.day.blank{visibility:hidden}
+.notice{padding:10px 12px;border-radius:9px;margin:7px 0;font-size:13px}.critical{background:var(--red)}.warning{background:var(--amber)}.info{background:var(--blue)}.good{background:var(--green)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted)}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.tab{background:white;color:var(--ink);border:1px solid var(--line)}.tab.active{background:var(--navy);color:white}.hidden{display:none!important}
+@media(max-width:850px){main{grid-template-columns:1fr;padding:0 10px 28px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){header{padding:16px}header h1{font-size:20px}.card{padding:12px}.day{min-height:72px;padding:4px}.day .holiday-name{font-size:8px}button{min-height:42px}.actions button{flex:1 1 100%}input,select,textarea{font-size:16px}}
+@media print{body{background:white}header{background:white;color:black;padding:5px}header p{color:#444}main{display:block;max-width:none}.no-print,button{display:none!important}.card{break-inside:avoid;border:0}}
+</style></head>
+<body>
+<header><h1>🗓️ Mój Grafik · Generator 5.5</h1><p>Optymalizacja zmian, kontrola odpoczynku i porównanie grafiku pracodawcy</p></header>
+<main>
+<aside>
+<div class="card no-print">
+<h2>Ustawienia miesiąca</h2>
+<div class="row"><div><label>Miesiąc</label><select id="month"></select></div><div><label>Rok</label><input id="year" type="number" value="2027" min="2020" max="2040"></div></div>
+<label>Cel godzin</label><input id="target" type="number" value="174" min="110" max="220" step="4">
+<div class="row"><div><label>Minimum</label><input id="min" type="number" value="110" min="0" max="220" step="4"></div><div><label>Maksimum</label><input id="max" type="number" value="220" min="110" max="220" step="4"></div></div>
+<div class="row"><div><label>Maks. dób</label><select id="maxDB"><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option></select></div><div><label>Weekendowe N</label><select id="weekN"><option value="2" selected>2</option><option value="1">1</option><option value="3">Maks. 2 okazjonalnie</option><option value="0">0</option><option value="auto">Automatycznie</option></select></div></div>
+<label>Nocki pod rząd</label><select id="pairN"><option value="0" selected>Niedozwolone – 24 h wolnego po N</option></select>
+<label>Preferencja dób</label><select id="dbPref"><option value="0" selected>Unikaj dób (0 preferowane)</option><option value="1">Dopuszczaj, jeśli pomaga</option></select>
+<label>Poprzedni grafik / zmiana kończąca się przed 1. dniem</label><input id="previous" placeholder="Np. 2027-01-31,N">
+<label>Urlop – zakresy dni miesiąca</label><input id="vacation" placeholder="Np. 12-18, 27-29">
+<label>Dni niedostępności</label><input id="blocked" placeholder="Np. 5, 14, 22">
+<label>Preferowane wolne</label><input id="preferredOff" placeholder="Np. 8, 21, 28">
+<label>Preferowane zmiany (dzień,kod)</label><input id="preferredShift" placeholder="Np. 4,R; 11,N">
+<label>Wydarzenia prywatne – data,godzina od,godzina do,opis</label>
+<textarea id="privateEvents" placeholder="2027-01-08,16:00,19:30,spotkanie szkolne&#10;2027-01-15,08:00,10:00,wizyta"></textarea>
+<p class="small">Każde wydarzenie w osobnym wierszu. Generator zablokuje zmianę, jeśli jej czas choć częściowo pokrywa się z wydarzeniem. Dla N sprawdzana jest także część po północy.</p>
+<div class="actions"><button id="generate">Generuj optymalny grafik</button><button class="secondary" id="saveSettings">Zapisz ustawienia</button></div>
+<p class="small">Algorytm stosuje twarde ograniczenia, a następnie ocenia warianty. Jeśli nie znajdzie rozwiązania, pokaże najbliższy wariant i naruszenia – nie należy go traktować jako zatwierdzonego.</p>
+</div>
+<div class="card no-print">
+<h2>Grafik pracodawcy</h2>
+<label>Wpisy: dzień,kod lub pełna data,kod</label><textarea id="employer" placeholder="4,D&#10;7,R&#10;2027-01-08,N"></textarea>
+<label>Import grafiku pracodawcy – zdjęcie lub PDF</label><input id="imagePdfFile" type="file" accept="image/*,.pdf,application/pdf">
+<div class="actions"><button class="secondary" id="readImagePdf" type="button">Rozpoznaj tekst ze zdjęcia/PDF</button></div>
+<p class="small">Rozpoznany tekst trafi do pola grafiku. Sprawdź i popraw daty oraz symbole przed porównaniem. OCR wymaga internetu przy pierwszym uruchomieniu.</p>
+<label>Import tabeli CSV</label><input id="csvFile" type="file" accept=".csv,.txt">
+<button class="secondary" id="compare">Porównaj grafiki</button>
+<div id="compareReport"></div>
+</div>
+</aside>
+<section>
+<div class="tabs no-print"><button class="tab active" data-tab="calendarPanel">Kalendarz</button><button class="tab" data-tab="reportPanel">Raport kontroli</button><button class="tab" data-tab="rulesPanel">Specyfikacja</button></div>
+<div id="calendarPanel" class="card">
+<h2 id="monthTitle">Grafik miesięczny</h2>
+<div class="stats"><div class="stat"><b id="totalHours">0</b><span>godzin</span></div><div class="stat"><b id="numR">0</b><span>R · ranek</span></div><div class="stat"><b id="numD">0</b><span>D · dniówka</span></div><div class="stat"><b id="numN">0</b><span>N · nocka</span></div></div>
+<div class="actions no-print"><button class="secondary" id="export">Eksport CSV</button><button class="secondary" onclick="window.print()">Drukuj / PDF</button><button class="secondary" id="clear">Wyczyść grafik</button></div>
+<div class="small" style="margin:10px 0">Kliknij dzień, aby ręcznie zmienić wpis: W → R → D → N → DB → W. Ręczna zmiana może wprowadzić konflikt; raport pokaże naruszenia.</div>
+<div id="variants" class="actions no-print"></div><div id="calendar" class="calendar"></div>
+<div class="small" style="margin-top:10px">R 7:30–15:30 · D 7:00–19:00 · N 19:00–7:00 · DB 7:00–7:00 następnego dnia.</div>
+</div>
+<div id="reportPanel" class="card hidden"><h2>Raport kontroli i diagnostyka</h2><div id="report"></div></div>
+<div id="rulesPanel" class="card hidden"><h2>Pełna specyfikacja</h2><ul class="small">
+<li>Cel 174 h; minimum 110 h; maksimum 220 h. Zmiany dają wielokrotności 4 h, więc najbliższe 174 h to 172 lub 176.</li>
+<li>R = 8 h; D = 12 h; N = 12 h; DB = 24 h.</li>
+<li>R i D zakazane w soboty i niedziele. D zakazane w piątki. R i D zakazane w ustawowe święta.</li>
+<li>N nie może rozpocząć się w święto. N rozpoczęta dzień przed świętem może się w nim zakończyć.</li>
+<li>DB nie może kolidować ze świętem, weekendem ani piątkiem. Maksymalnie 2, preferowane 0.</li>
+<li>D w czwartki maksymalnie co drugi czwartek (bez D w bezpośrednio poprzedzającym czwartku).</li>
+<li>Po każdej N i DB co najmniej 24 h odpoczynku. Dwie nocki pod rząd są niedozwolone. Po R/D minimum 11 h.</li>
+<li>Ostrzeżenie przy 3 lub więcej N w dowolnych 7 dniach; ostrzeżenie przy więcej niż 4 kolejnych dniach pracy.</li>
+<li>Weekendowe nocki: domyślnie 2 na miesiąc, jeśli pozwalają pozostałe ograniczenia.</li><li>Generator dąży do możliwie równej liczby zmian R, D i N; nie powinien skupiać grafiku prawie wyłącznie na nockach.</li>
+<li>Urlop i niedostępność są twardymi blokadami. Preferowane wolne i preferowane zmiany są preferencjami miękkimi.</li>
+<li>Kontrola przełomu miesięcy korzysta z pola „poprzedni grafik”. Przyszły miesiąc nie jest automatycznie znany – przed zatwierdzeniem należy sprawdzić kolejny miesiąc.</li>
+</ul><div class="notice warning">To narzędzie planistyczne, nie system kadrowy ani porada prawna. Zgodność z przepisami, umową, regulaminem i odpoczynkiem pracowniczym wymaga osobnej weryfikacji.</div></div>
+</section>
+</main>
+<script>
+const M=['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'],H={R:8,D:12,N:12,DB:24};
+const $=id=>document.getElementById(id);let plan={},saved={},variants=[];
+M.forEach((m,i)=>$('month').add(new Option(m,i)));$('month').value=0;
+function key(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+function easter(y){let a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,n=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*n+114)/31),day=(h+l-7*n+114)%31+1;return new Date(y,mo-1,day)}
+function holidays(y){let s=new Set();[[1,1],[1,6],[5,1],[5,3],[8,15],[11,1],[11,11],[12,24],[12,25],[12,26]].forEach(([m,d])=>s.add(key(y,m-1,d)));let e=easter(y);[0,1,49,60].forEach(n=>{let z=new Date(e);z.setDate(z.getDate()+n);s.add(key(z.getFullYear(),z.getMonth(),z.getDate()))});return s}
+
+function holidayNames(y){
+ let out={};
+ const add=(m,d,name)=>out[key(y,m-1,d)]=name;
+ add(1,1,'Nowy Rok');
+ add(1,6,'Święto Trzech Króli');
+ add(5,1,'Święto Pracy');
+ add(5,3,'Święto Narodowe Trzeciego Maja');
+ add(8,15,'Wniebowzięcie NMP / Święto Wojska Polskiego');
+ add(11,1,'Wszystkich Świętych');
+ add(11,11,'Narodowe Święto Niepodległości');
+ add(12,24,'Wigilia Bożego Narodzenia');
+ add(12,25,'Boże Narodzenie – pierwszy dzień');
+ add(12,26,'Boże Narodzenie – drugi dzień');
+ let e=easter(y);
+ const movable=[
+  [0,'Wielkanoc – pierwszy dzień'],
+  [1,'Poniedziałek Wielkanocny'],
+  [49,'Zielone Świątki'],
+  [60,'Boże Ciało']
+ ];
+ movable.forEach(([n,name])=>{let z=new Date(e);z.setDate(z.getDate()+n);out[key(z.getFullYear(),z.getMonth(),z.getDate())]=name});
+ return out;
+}
+
+function dow(y,m,d){return new Date(y,m,d).getDay()}
+function ranges(v,days){let s=new Set();v.split(/[;, ]+/).filter(Boolean).forEach(t=>{if(t.includes('-')){let[a,b]=t.split('-').map(Number);for(let n=a;n<=b;n++)if(n>=1&&n<=days)s.add(n)}else{let n=+t;if(n>=1&&n<=days)s.add(n)}});return s}
+function prefs(){let p={};$('preferredShift').value.split(/[;]+/).forEach(t=>{let[a,b]=t.split(',').map(x=>x.trim());if(a&&H[b])p[+a]=b});return p}
+function interval(y,m,d,s){let st=new Date(y,m,d,s==='N'?19:7,s==='R'?30:0),en=new Date(st);if(s==='R')en.setHours(15,30);else if(s==='D')en.setHours(19);else{en.setDate(en.getDate()+1);en.setHours(7)}return{st,en}}
+function prevShift(){let v=$('previous').value.trim();let m=v.match(/^(\d{4}-\d\d-\d\d)\s*,\s*(R|D|N|DB)$/i);if(!m)return null;let d=new Date(m[1]+'T00:00:00');let s=m[2].toUpperCase(),st=new Date(d),en=new Date(d);if(s==='R'){st.setHours(7,30);en.setHours(15,30)}else if(s==='D'){st.setHours(7);en.setHours(19)}else{st.setHours(s==='N'?19:7);en.setDate(en.getDate()+1);en.setHours(7)}return{date:m[1],s,st,en}}
+
+function parsePrivateEvents(){
+ let out=[];
+ $('privateEvents').value.split(/\n/).map(x=>x.trim()).filter(Boolean).forEach(line=>{
+  let p=line.split(',').map(x=>x.trim());
+  if(p.length<3||!/^\d{4}-\d\d-\d\d$/.test(p[0])||!/^\d\d:\d\d$/.test(p[1])||!/^\d\d:\d\d$/.test(p[2]))return;
+  let a=new Date(p[0]+'T'+p[1]+':00'),b=new Date(p[0]+'T'+p[2]+':00');
+  if(b<=a)b.setDate(b.getDate()+1);
+  out.push({a,b,title:p.slice(3).join(',')||'Wydarzenie',date:p[0]});
+ });
+ return out;
+}
+function eventConflict(y,m,d,shift){
+ let iv=interval(y,m,d,shift);
+ return parsePrivateEvents().filter(e=>iv.st<e.b&&e.a<iv.en);
+}
+function constraints(y,m,days,hol,blocked,vac,arr,d,s){
+ let wd=dow(y,m,d),dt=key(y,m,d);
+ if(blocked.has(d)||vac.has(d)||hol.has(dt))return false;
+ if(eventConflict(y,m,d,s).length)return false;
+ if((s==='R'||s==='D')&&(wd===0||wd===6))return false;
+ if(s==='D'&&wd===5)return false;
+ if(s==='DB'&&(wd===0||wd===6||wd===5))return false;
+ if(s==='DB'){let next=new Date(y,m,d+1);if(hol.has(key(next.getFullYear(),next.getMonth(),next.getDate())))return false}
+ if(s==='D'&&wd===4&&arr[d-7]==='D')return false;
+ if(s==='N'&&arr[d-1]==='N')return false;
+ if(s==='N'&&(wd===0||wd===6)){let sat=d-(wd===0?1:0),sun=sat+1;if(arr[sat]==='N'||arr[sun]==='N')return false}
+ let cur=interval(y,m,d,s);
+ // prior shifts in this month
+ for(let p=Math.max(1,d-2);p<=Math.min(days,d+2);p++){let old=arr[p];if(!old)continue;let oi=interval(y,m,p,old);
+  if(cur.st<oi.en&&oi.st<cur.en)return false;
+  if(cur.st>=oi.en){let gap=(cur.st-oi.en)/36e5;let allowed=(old==='N'||old==='DB')?24:11;if(gap<allowed)return false}
+  if(oi.st>=cur.en){let gap=(oi.st-cur.en)/36e5;let allowed=s==='N'||s==='DB'?24:11;if(gap<allowed)return false}
+ }
+ let prev=prevShift();if(prev){let first=new Date(y,m,1);if(cur.st>=prev.en){let gap=(cur.st-prev.en)/36e5,need=prev.s==='N'||prev.s==='DB'?24:11;if(gap<need)return false}else if(prev.st<cur.en)return false}
+ return true;
+}
+function audit(y,m,arr){let days=new Date(y,m+1,0).getDate(),hol=holidays(y),issues=[],total=0,c={R:0,D:0,N:0,DB:0},work=[];for(let d=1;d<=days;d++){let s=arr[d];if(!s)continue;total+=H[s];c[s]++;work.push(d);let wd=dow(y,m,d),dt=key(y,m,d);if(hol.has(dt))issues.push(['critical',`${dt}: zmiana rozpoczyna się w święto.`]);eventConflict(y,m,d,s).forEach(e=>issues.push(['critical',`${dt}: ${s} koliduje z wydarzeniem ${e.title} (${e.date} ${e.a.toTimeString().slice(0,5)}–${e.b.toTimeString().slice(0,5)}).`]));if((wd===0||wd===6)&&(s==='R'||s==='D'||s==='DB'))issues.push(['critical',`${dt}: R/D/DB w weekend.`]);if(wd===5&&(s==='D'||s==='DB'))issues.push(['critical',`${dt}: D/DB w piątek.`]);if(s==='D'&&wd===4&&arr[d-7]==='D')issues.push(['critical',`${dt}: D w kolejny czwartek.`]);if(s==='DB'&&c.DB>+$('maxDB').value)issues.push(['critical',`Przekroczono limit dób.`]);if(s==='DB'){let nd=new Date(y,m,d+1),nk=key(nd.getFullYear(),nd.getMonth(),nd.getDate());if(hol.has(nk))issues.push(['critical',`${dt}: doba przechodzi na święto.`])}}
+ if(total<+$('min').value)issues.push(['critical',`Wynik ${total} h jest poniżej minimum ${$('min').value} h.`]);if(total>+$('max').value)issues.push(['critical',`Wynik ${total} h przekracza limit ${$('max').value} h.`]);
+ if(Math.abs(total-+$('target').value)>4)issues.push(['info',`Cel ${$('target').value} h nie został osiągnięty; wynik ${total} h.`]);
+ for(let d=1;d<=days;d++){let n=0;for(let p=d;p<d+7;p++)if(arr[p]==='N')n++;if(n>=3){issues.push(['warning',`3 lub więcej nocek w 7 dniach od ${key(y,m,d)}.`]);break}}
+ let streak=0,maxStreak=0;for(let d=1;d<=days;d++){streak=arr[d]?streak+1:0;maxStreak=Math.max(maxStreak,streak)}if(maxStreak>5)issues.push(['warning',`Najdłuższa seria pracy: ${maxStreak} dni – generator powinien unikać serii dłuższych niż 5 dni.`]);
+ let wn=work.filter(d=>(dow(y,m,d)===0||dow(y,m,d)===6)&&arr[d]==='N').length,goal=$('weekN').value==='auto'?0:+$('weekN').value;if(wn<goal)issues.push(['warning',`Weekendowe nocki: ${wn}; ustawiony cel: ${goal}.`]);
+ for(let d=1;d<=days;d++)if(dow(y,m,d)===6&&arr[d]==='N'&&arr[d+1]==='N')issues.push(['critical',`${key(y,m,d)}–${key(y,m,d+1)}: dwie nocki w jeden weekend – niedozwolone.`]);
+ let pref=ranges($('preferredOff').value,days);pref.forEach(d=>{if(arr[d])issues.push(['info',`${key(y,m,d)}: praca w preferowanym dniu wolnym.`])});
+ let seq=work.map(d=>({d,s:arr[d],...interval(y,m,d,arr[d])})).sort((a,b)=>a.st-b.st);
+ for(let i=1;i<seq.length;i++){let p=seq[i-1],q=seq[i],gap=(q.st-p.en)/36e5,need=(p.s==='N'&&q.s==='N'&&q.d===p.d+1&&$('pairN').value==='1')?12:((p.s==='N'||p.s==='DB')?24:11);if(gap<need)issues.push(['critical',`${key(y,m,q.d)}: odpoczynek po ${p.s} wynosi ${gap} h, wymagane ${need} h.`])}
+ let prev=prevShift();if(prev&&arr[1]){let cur=interval(y,m,1,arr[1]);let gap=(cur.st-prev.en)/36e5,need=prev.s==='N'||prev.s==='DB'?24:11;if(gap<need)issues.push(['critical',`Odpoczynek na przełomie miesiąca: tylko ${gap} h po ${prev.s}.`])}
+ return{total,c,issues,wn,maxStreak};
+}
+function render(y,m){
+ let days=new Date(y,m+1,0).getDate(),offset=(new Date(y,m,1).getDay()+6)%7,hol=holidays(y),names=holidayNames(y),el=$('calendar');el.innerHTML='';
+ ['Pn','Wt','Śr','Cz','Pt','So','Nd'].forEach(x=>{let a=document.createElement('div');a.className='dow';a.textContent=x;el.append(a)});
+ for(let i=0;i<offset;i++){let b=document.createElement('div');b.className='day blank';el.append(b)}
+ for(let d=1;d<=days;d++){
+  let sh=plan[d]||'',wd=dow(y,m,d),dt=key(y,m,d),name=names[dt],b=document.createElement('button');
+  b.className='day '+sh+((wd===0||wd===6)?' weekend':'')+(hol.has(dt)?' holiday':'');
+  b.innerHTML=`<span class="num">${d}${name?' ★':''}</span>${name?`<span class="holiday-name">${name}</span>`:''}<span class="shift">${sh||'W'}</span>`;
+  b.title=name?`${name} – ${sh?'wpisano '+sh:'bez zaplanowanej zmiany'}`:'Kliknij, aby zmienić: W → R → D → N → DB';
+  b.onclick=()=>{let seq=['','R','D','N','DB'];plan[d]=seq[(seq.indexOf(plan[d]||'')+1)%seq.length];if(!plan[d])delete plan[d];refresh()};
+  el.append(b)
+ }
+}
+function refresh(){let y=+$('year').value,m=+$('month').value;render(y,m);let r=audit(y,m,plan);$('monthTitle').textContent=`${M[m]} ${y}`;$('totalHours').textContent=r.total;$('numR').textContent=r.c.R;$('numD').textContent=r.c.D;$('numN').textContent=r.c.N;$('report').innerHTML='';if(!r.issues.length)$('report').innerHTML='<div class="notice good">Nie wykryto konfliktów w kontrolowanych regułach.</div>';else r.issues.forEach(x=>{let d=document.createElement('div');d.className='notice '+x[0];d.textContent=x[1];$('report').append(d)});
+ let hnames=holidayNames(y),hkeys=Object.keys(hnames).filter(k=>k.startsWith(`${y}-${String(m+1).padStart(2,'0')}-`)).sort();
+ let holidayRows=hkeys.map(k=>{let day=Number(k.slice(-2)),assigned=plan[day]||'',prev=plan[day-1]==='N';return {day,name:hnames[k],assigned,prevN:prev}});
+ let holidayHtml='<h3>Święta ustawowo wolne bez rozpoczętej zmiany</h3>';
+ let free=holidayRows.filter(x=>!x.assigned);
+ holidayHtml+=free.length?'<ul>'+free.map(x=>`<li><b>${x.day} – ${x.name}</b>${x.prevN?' · poprzedniego dnia zaplanowano N kończącą się o 07:00':''}</li>`).join('')+'</ul>':'<div class="notice good">We wszystkie święta wpisano zmianę – sprawdź, czy nie jest to błąd.</div>';
+ $('report').insertAdjacentHTML('beforeend',holidayHtml);
+ $('report').insertAdjacentHTML('afterbegin',`<p><b>${r.total} godzin</b> · R ${r.c.R} · D ${r.c.D} · N ${r.c.N} · DB ${r.c.DB} · weekendowe N ${r.wn}</p>`);localStorage.setItem('roster:'+y+'-'+m,JSON.stringify(plan))}
+function balancePenalty(c){let vals=[c.R,c.D,c.N],avg=vals.reduce((x,v)=>x+v,0)/3;return vals.reduce((x,v)=>x+Math.pow(v-avg,2),0)*18+Math.max(...vals)*12-Math.min(...vals)*12}
+function distributionPenalty(y,m,a,days,total){
+ // Równoważenie całego miesiąca: tygodnie, połowy miesiąca i ruchome okna 7-dniowe.
+ // Nie przyznajemy punktów za długie bloki wolnego; liczy się tylko unikanie skupiania pracy.
+ let weeks=new Map();for(let d=1;d<=days;d++){let date=new Date(y,m,d),dowMon=(date.getDay()+6)%7,weekStart=d-dowMon;let k=weekStart;if(!weeks.has(k))weeks.set(k,{days:0,hours:0});let w=weeks.get(k);w.days++;w.hours+=H[a[d]]||0}
+ let penalty=0;for(let w of weeks.values()){let expected=total*w.days/days;penalty+=Math.abs(w.hours-expected)}
+ let mid=Math.floor(days/2),h1=0,h2=0;for(let d=1;d<=days;d++){if(d<=mid)h1+=H[a[d]]||0;else h2+=H[a[d]]||0}
+ let exp1=total*mid/days,exp2=total*(days-mid)/days;penalty+=Math.abs(h1-exp1)*1.8+Math.abs(h2-exp2)*1.8;
+ // Kara za nadmierne zagęszczenie w dowolnych 7 kolejnych dniach.
+ for(let start=1;start<=days-6;start++){let hrs=0,work=0;for(let d=start;d<start+7;d++){hrs+=H[a[d]]||0;if(a[d])work++}penalty+=Math.max(0,work-4)*16+Math.max(0,hrs-48)*1.2}
+ return penalty*4.2
+}
+function partialWeekPenalty(y,m,a,day,goal,days){
+ // W trakcie budowania grafiku karzemy za zbyt duże wyprzedzanie miesięcznego tempa w danym tygodniu.
+ let date=new Date(y,m,day),weekStart=day-((date.getDay()+6)%7),weekEnd=Math.min(days,weekStart+6),weekDays=weekEnd-weekStart+1,elapsed=day-weekStart+1,hours=0;
+ for(let d=Math.max(1,weekStart);d<=day;d++)hours+=H[a[d]]||0;
+ let expected=goal*weekDays/days*elapsed/weekDays;let excess=hours-expected;
+ return Math.max(0,excess)*3.2+Math.abs(hours-expected)*0.55
+}
+function streakPenalty(streak){return streak>=5?260+(streak-5)*180:0}
+function scorePlan(y,m,a,days,goal,weekGoal,prefOff,prefShift){let r=audit(y,m,a),score=Math.abs(r.total-goal)*8+Math.max(0,weekGoal-r.wn)*12+r.issues.filter(x=>x[0]==='critical').length*2000+r.issues.filter(x=>x[0]==='warning').length*8;score+=balancePenalty(r.c)+distributionPenalty(y,m,a,days,r.total);let run=0;for(let d=1;d<=days;d++){run=a[d]?run+1:0;if(run===4)score+=35;else if(run>=5)score+=260+(run-5)*180;}for(let d of prefOff)if(a[d])score+=18;for(let [d,s] of Object.entries(prefShift))if(a[d]!=s)score+=a[d]?10:4;score+=r.c.DB*35;return score}
+function generate(){let y=+$('year').value,m=+$('month').value,days=new Date(y,m+1,0).getDate(),hol=holidays(y),blocked=ranges($('blocked').value,days),vac=ranges($('vacation').value,days),prefOff=ranges($('preferredOff').value,days),prefShift={};$('preferredShift').value.split(';').forEach(t=>{let[a,b]=t.split(',').map(x=>x.trim());if(a&&H[b])prefShift[+a]=b});
+ let goal=+$('target').value,weekGoal=$('weekN').value==='auto'?0:+$('weekN').value;
+ // Beam search across calendar days: deterministic constraints, diverse candidates.
+ let beam=[{a:{},hours:0,db:0,last:null,streak:0,weekN:0,thursD:false,c:{R:0,D:0,N:0,DB:0}}];const width=2600;
+ for(let d=1;d<=days;d++){let next=[],wd=dow(y,m,d),dt=key(y,m,d),choices=['OFF','R','D','N','DB'];for(let state of beam){for(let s of choices){if(s==='OFF'){let a={...state.a};next.push({...state,a,streak:0});continue}
+ let h=H[s];if(state.hours+h>Math.min(220,+$('max').value)||state.db+(s==='DB'?1:0)>+$('maxDB').value)continue;
+ if(state.streak>=5)continue;
+ if(!constraints(y,m,days,hol,blocked,vac,state.a,d,s))continue;
+ if(s==='DB'&&$('dbPref').value==='0')continue;
+ if(s==='N'&&(wd===0||wd===6)&&$('weekN').value==='0')continue;
+ if(s==='N'&&state.a[d-1]==='N')continue;
+ if(s==='N'&&(wd===0||wd===6)){let sat=d-(wd===0?1:0),sun=sat+1;if(state.a[sat]==='N'||state.a[sun]==='N')continue}
+ let a={...state.a,[d]:s},wn=state.weekN+((s==='N'&&(wd===0||wd===6))?1:0);
+ let c={...state.c,[s]:state.c[s]+1};next.push({a,hours:state.hours+h,db:state.db+(s==='DB'?1:0),streak:state.streak+1,weekN:wn,c});
+ }}
+ // collapse by hours, recent pattern, DB, weekend N and streak; keep best scoring candidates
+ let seen=new Set(),ranked=[];for(let st of next){let tail=[];for(let k=Math.max(1,d-7);k<=d;k++)tail.push(st.a[k]||'-');let sig=[st.hours,st.db,st.weekN,st.streak,st.c.R,st.c.D,st.c.N,tail.join('')].join('|');if(seen.has(sig))continue;seen.add(sig);let progressTarget=goal*d/days;let sc=Math.abs(goal-st.hours)*1.4+Math.max(0,st.hours-progressTarget)*0.35+Math.max(0,weekGoal-st.weekN)*5+st.db*30+streakPenalty(st.streak)+balancePenalty(st.c)*0.35;for(let [pd,ps] of Object.entries(prefShift))if(+pd<=d&&st.a[pd]!==ps)sc+=3;for(let pd of prefOff)if(pd<=d&&st.a[pd])sc+=5;ranked.push([sc,st])}ranked.sort((a,b)=>a[0]-b[0]);beam=ranked.slice(0,width).map(x=>x[1]);if(!beam.length)break;
+ }
+ let ranked=beam.map(st=>({a:st.a,score:scorePlan(y,m,st.a,days,goal,weekGoal,prefOff,prefShift)})).sort((a,b)=>a.score-b.score);
+ variants=[];let signatures=new Set();for(let item of ranked){let sig=JSON.stringify(item.a);if(signatures.has(sig))continue;signatures.add(sig);variants.push(item.a);if(variants.length===3)break}
+ plan=variants[0]||{};renderVariantButtons();refresh();let r=audit(y,m,plan);if(r.total<+$('min').value||r.total>+$('max').value){let d=document.createElement('div');d.className='notice critical';d.textContent='Nie znaleziono rozwiązania w zadanych limitach. Zmień dostępność lub preferencje. Nie traktuj wyniku jako grafiku spełniającego wymagania.';$('report').prepend(d)}else{let d=document.createElement('div');d.className='notice good';d.textContent=`Znaleziono wariant ${r.total} h. Sprawdź ostrzeżenia i kontrolę przełomu miesiąca.`;$('report').prepend(d)}
+ document.querySelector('[data-tab="reportPanel"]').click();
+}
+
+function renderVariantButtons(){let el=$('variants');if(!el)return;el.innerHTML='';variants.forEach((v,i)=>{let b=document.createElement('button');b.className=i===0?'secondary':'secondary';b.textContent=`Wariant ${i+1} · ${Object.entries(v).reduce((a,[d,s])=>a+H[s],0)} h`;b.onclick=()=>{plan={...v};refresh();el.querySelectorAll('button').forEach((x,j)=>x.style.outline=j===i?'2px solid #263746':'none')};el.append(b)})}
+
+function parseEmployer(){
+ let out={},yy=+$('year').value,mm=+$('month').value;
+ $('employer').value.split(/\n/).map(x=>x.trim()).filter(Boolean).forEach(x=>{
+  let m=x.match(/^(\d{1,2})\s*[,; ]\s*(R|D|N|DB)$/i);
+  if(m){out[+m[1]]=m[2].toUpperCase();return}
+  let iso=x.match(/(\d{4})-(\d\d)-(\d\d).*?\b(R|D|N|DB)\b/i);
+  if(iso&&+iso[1]===yy&&+iso[2]===mm+1){out[+iso[3]]=iso[4].toUpperCase();return}
+  let pl=x.match(/(\d{1,2})\.(\d{1,2})\.(\d{4}).*?\b(R|D|N|DB)\b/i);
+  if(pl&&+pl[2]===mm+1&&+pl[3]===yy)out[+pl[1]]=pl[4].toUpperCase();
+ });
+ return out;
+}
+function compare(){let emp=parseEmployer(),days=new Date(+$('year').value,+$('month').value+1,0).getDate(),rows=[];for(let d=1;d<=days;d++)if((emp[d]||'')!==(plan[d]||''))rows.push([d,emp[d]||'W',plan[d]||'W']);let eh=Object.values(emp).reduce((a,s)=>a+(H[s]||0),0),ph=Object.values(plan).reduce((a,s)=>a+H[s],0);$('compareReport').innerHTML=`<p><b>Pracodawca:</b> ${eh} h · <b>Generator:</b> ${ph} h · <b>Różnica:</b> ${eh-ph} h</p>`+(rows.length?'<table><tr><th>Dzień</th><th>Pracodawca</th><th>Generator</th></tr>'+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')+'</table>':'<div class="notice good">Brak różnic.</div>')}
+
+async function loadExternalScript(url){
+ return new Promise((resolve,reject)=>{
+  let old=[...document.scripts].find(x=>x.src===url);
+  if(old){if(old.dataset.loaded==='1')resolve();else{old.addEventListener('load',resolve,{once:true});old.addEventListener('error',reject,{once:true})}return}
+  let sc=document.createElement('script');sc.src=url;sc.onload=()=>{sc.dataset.loaded='1';resolve()};sc.onerror=reject;document.head.append(sc);
+ });
+}
+async function recognizeImagePdf(){
+ let f=$('imagePdfFile').files[0];if(!f){alert('Najpierw wybierz zdjęcie lub PDF.');return}
+ let btn=$('readImagePdf');btn.disabled=true;btn.textContent='Rozpoznawanie…';
+ try{
+  let output=[];
+  if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')){
+   await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+   let pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+   for(let n=1;n<=Math.min(pdf.numPages,15);n++){
+    let page=await pdf.getPage(n),tc=await page.getTextContent(),txt=tc.items.map(x=>x.str).join(' ').trim();
+    if(txt.length>35){output.push(`--- Strona ${n} ---\n${txt}`);continue}
+    await loadExternalScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    let vp=page.getViewport({scale:1.6}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=vp.width;canvas.height=vp.height;
+    await page.render({canvasContext:ctx,viewport:vp}).promise;
+    let r=await Tesseract.recognize(canvas,'pol+eng');output.push(`--- Strona ${n} OCR ---\n${r.data.text}`);
+   }
+  }else{
+   await loadExternalScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+   let r=await Tesseract.recognize(f,'pol+eng');output.push(r.data.text);
+  }
+  $('employer').value=output.join('\n\n');
+  alert('Odczyt zakończony. Popraw rozpoznane daty i kody zmian przed porównaniem – OCR może popełniać błędy.');
+ }catch(err){alert('Nie udało się odczytać pliku. Sprawdź internet i spróbuj ponownie. '+err.message)}
+ finally{btn.disabled=false;btn.textContent='Rozpoznaj tekst ze zdjęcia/PDF'}
+}
+$('readImagePdf').onclick=recognizeImagePdf;
+$('csvFile').onchange=async e=>{$('employer').value=await e.target.files[0].text()};
+function exportCSV(){let y=+$('year').value,m=+$('month').value,days=new Date(y,m+1,0).getDate(),rows=['data,zmiana,godziny'];for(let d=1;d<=days;d++)rows.push(`${key(y,m,d)},${plan[d]||'W'},${H[plan[d]]||0}`);let blob=new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`grafik-${y}-${String(m+1).padStart(2,'0')}.csv`;a.click();URL.revokeObjectURL(url)}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['calendarPanel','reportPanel','rulesPanel'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))});
+$('generate').onclick=generate;$('compare').onclick=compare;$('export').onclick=exportCSV;$('clear').onclick=()=>{plan={};refresh()};$('saveSettings').onclick=()=>{let o={};['month','year','target','min','max','maxDB','weekN','pairN','dbPref','previous','vacation','blocked','preferredOff','preferredShift','privateEvents'].forEach(id=>o[id]=$(id).value);localStorage.setItem('roster-settings',JSON.stringify(o));alert('Zapisano ustawienia w tej przeglądarce.')};
+try{let o=JSON.parse(localStorage.getItem('roster-settings')||'{}');Object.entries(o).forEach(([id,v])=>{if($(id))$(id).value=v})}catch(e){}
+try{let y=+$('year').value,m=+$('month').value;plan=JSON.parse(localStorage.getItem('roster:'+y+'-'+m)||'{}')}catch(e){plan={}}refresh();
+</script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));}</script>
+</body></html>
